@@ -22,6 +22,7 @@ export interface MonitorBarResponse {
   uptime: string;
   avgLatency: string;
   uptimeData: TimestampStatusCount[];
+  uptimeByDay?: { ts: number; uptime: number | null }[];
   fromTimeStamp: number;
   toTimeStamp: number;
   maxLatency: string;

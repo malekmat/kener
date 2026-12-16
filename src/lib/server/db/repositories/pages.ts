@@ -80,6 +80,13 @@ export class PagesRepository extends BaseRepository {
     return await this.knex("pages_monitors").where("page_id", page_id).orderBy("position", "asc");
   }
 
+  async getPublicPageMonitorTags(): Promise<Pick<PageMonitorRecord, "page_id" | "monitor_tag">[]> {
+    return await this.knex("pages_monitors")
+      .join("pages", "pages_monitors.page_id", "pages.id")
+      .where("pages.is_admin_only", "NO")
+      .select("pages_monitors.page_id", "pages_monitors.monitor_tag");
+  }
+
   async getPageMonitorsExcludeHidden(page_id: number): Promise<PageMonitorRecord[]> {
     return await this.knex("pages_monitors")
       .join("monitors", "pages_monitors.monitor_tag", "monitors.tag")

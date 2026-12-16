@@ -262,8 +262,8 @@ export class MonitoringRepository extends BaseRepository {
       .first();
   }
 
-  async background(retentionDays: number = 100): Promise<number> {
-    const safeRetentionDays = Math.max(1, Math.floor(retentionDays || 100));
+  async background(retentionDays: number = 365): Promise<number> {
+    const safeRetentionDays = Math.max(1, Math.floor(retentionDays || 365));
     const cutoffTimestamp = GetMinuteStartNowTimestampUTC() - 86400 * safeRetentionDays;
     return await this.knex("monitoring_data").where("timestamp", "<", cutoffTimestamp).del();
   }

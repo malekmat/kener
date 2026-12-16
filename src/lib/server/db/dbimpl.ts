@@ -242,6 +242,7 @@ class DbImpl {
   addMonitorToPage!: PagesRepository["addMonitorToPage"];
   removeMonitorFromPage!: PagesRepository["removeMonitorFromPage"];
   getPageMonitors!: PagesRepository["getPageMonitors"];
+  getPublicPageMonitorTags!: PagesRepository["getPublicPageMonitorTags"];
   getPageMonitorsExcludeHidden!: PagesRepository["getPageMonitorsExcludeHidden"];
   getPagesByMonitorTag!: PagesRepository["getPagesByMonitorTag"];
   updatePageMonitorSettings!: PagesRepository["updatePageMonitorSettings"];
@@ -627,6 +628,7 @@ class DbImpl {
     this.addMonitorToPage = this.pages.addMonitorToPage.bind(this.pages);
     this.removeMonitorFromPage = this.pages.removeMonitorFromPage.bind(this.pages);
     this.getPageMonitors = this.pages.getPageMonitors.bind(this.pages);
+    this.getPublicPageMonitorTags = this.pages.getPublicPageMonitorTags.bind(this.pages);
     this.getPageMonitorsExcludeHidden = this.pages.getPageMonitorsExcludeHidden.bind(this.pages);
     this.getPagesByMonitorTag = this.pages.getPagesByMonitorTag.bind(this.pages);
     this.updatePageMonitorSettings = this.pages.updatePageMonitorSettings.bind(this.pages);

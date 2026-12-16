@@ -16,7 +16,7 @@ interface DailyCleanupResult {
 
 const defaultPolicy: DataRetentionPolicy = {
   enabled: true,
-  retentionDays: 90,
+  retentionDays: 365,
 };
 
 const getQueue = () => {

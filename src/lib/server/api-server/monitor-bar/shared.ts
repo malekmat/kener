@@ -77,6 +77,7 @@ export const buildMonitorBarResponseFromRawData = (
   days: number,
   endOfDayTodayAtTz: number,
   latestStatus?: StatusType,
+  includeDailyUptime = false,
 ): MonitorBarResponse => {
   const startTime = endOfDayTodayAtTz - days * 24 * 60 * 60;
   const monitorSettings = parseMonitorSettings(monitor.monitor_settings_json);
@@ -85,6 +86,19 @@ export const buildMonitorBarResponseFromRawData = (
     monitorSettings.uptime_formula_numerator,
     monitorSettings.uptime_formula_denominator,
   );
+  const uptimeData = fillMissingUptimeData(rawUptimeData, startTime, days);
+  const uptimeByDay = includeDailyUptime ? uptimeData.map((item) => {
+    const hasSamples = item.countOfUp + item.countOfDown + item.countOfDegraded + item.countOfMaintenance > 0;
+    if (!hasSamples) return { ts: item.ts, uptime: null };
+
+    const result = UptimeCalculator(
+      [item],
+      monitorSettings.uptime_formula_numerator,
+      monitorSettings.uptime_formula_denominator,
+    );
+    const uptime = Number(result.uptime);
+    return { ts: item.ts, uptime: Number.isFinite(uptime) ? uptime : null };
+  }) : undefined;
 
   return {
     name: monitor.name,
@@ -92,7 +106,8 @@ export const buildMonitorBarResponseFromRawData = (
     image: monitor.image || null,
     currentStatus: latestStatus || GC.NO_DATA,
     uptime: uptimeCalculationResult.uptime,
-    uptimeData: fillMissingUptimeData(rawUptimeData, startTime, days),
+    uptimeData,
+    uptimeByDay,
     fromTimeStamp: startTime,
     toTimeStamp: endOfDayTodayAtTz - 1,
     avgLatency: uptimeCalculationResult.avgLatency,

@@ -13,7 +13,7 @@ import {
 import type { TimestampStatusCount, TimestampStatusCountByMonitor } from "$lib/server/types/db";
 
 const DEFAULT_DAYS = 90;
-const MAX_DAYS = 90;
+const MAX_DAYS = 730;
 const MAX_TAGS = 100;
 
 interface MonitorBarsResponse {
@@ -28,7 +28,8 @@ interface MonitorBarsResponse {
 export default async function get(req: APIServerRequest): Promise<Response> {
   const tagsStr = req.query.get("tags");
   const daysStr = req.query.get("days");
-  const days = Math.min(MAX_DAYS, Math.max(1, daysStr ? parseInt(daysStr, 10) : DEFAULT_DAYS));
+  const parsedDays = daysStr ? Number.parseInt(daysStr, 10) : DEFAULT_DAYS;
+  const days = Math.min(MAX_DAYS, Math.max(1, Number.isFinite(parsedDays) ? parsedDays : DEFAULT_DAYS));
   const endOfDayTodayAtTzStr = req.query.get("endOfDayTodayAtTz");
   const endOfDayTodayAtTz = endOfDayTodayAtTzStr ? parseInt(endOfDayTodayAtTzStr, 10) : GetMinuteStartNowTimestampUTC();
 
@@ -98,6 +99,7 @@ export default async function get(req: APIServerRequest): Promise<Response> {
           days,
           endOfDayTodayAtTz,
           latestStatusByTag.get(tag) || GC.NO_DATA,
+          req.query.get("dailyUptime") === "1",
         );
         return { tag, payload };
       }),

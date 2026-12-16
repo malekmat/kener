@@ -205,7 +205,7 @@
 
         dataRetentionPolicy = {
           enabled: data.dataRetentionPolicy?.enabled ?? true,
-          retentionDays: data.dataRetentionPolicy?.retentionDays ?? 90
+          retentionDays: data.dataRetentionPolicy?.retentionDays ?? 365
         };
 
         if (data.eventDisplaySettings) {
@@ -482,7 +482,7 @@
   async function saveDataRetentionPolicy() {
     savingDataRetentionPolicy = true;
     try {
-      const safeRetentionDays = Math.max(1, Number(dataRetentionPolicy.retentionDays) || 90);
+      const safeRetentionDays = Math.max(1, Number(dataRetentionPolicy.retentionDays) || 365);
       const payload: DataRetentionPolicy = {
         enabled: dataRetentionPolicy.enabled,
         retentionDays: safeRetentionDays
@@ -1385,7 +1385,7 @@
             bind:value={dataRetentionPolicy.retentionDays}
             disabled={!dataRetentionPolicy.enabled}
           />
-          <p class="text-muted-foreground text-xs">Default is 90 days if not configured.</p>
+          <p class="text-muted-foreground text-xs">Default is 365 days if not configured.</p>
         </div>
       </Card.Content>
       <Card.Footer class="flex justify-end">

@@ -127,7 +127,7 @@ const seedSiteData = {
   },
   dataRetentionPolicy: {
     enabled: true,
-    retentionDays: 90,
+    retentionDays: 365,
   },
   eventDisplaySettings: {
     showInlineEvents: true,

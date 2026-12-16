@@ -12,6 +12,7 @@
   import Sun from "@lucide/svelte/icons/sun";
   import Moon from "@lucide/svelte/icons/moon";
   import Calendar from "@lucide/svelte/icons/calendar-1";
+  import Activity from "@lucide/svelte/icons/activity";
   import { setMode, mode } from "mode-watcher";
   import { i18n, t } from "$lib/stores/i18n";
   import LanguageSelector from "./LanguageSelector.svelte";
@@ -212,6 +213,16 @@
         <Button
           variant="outline"
           size="icon-sm"
+          href={clientResolver(resolve, "/history")}
+          aria-label={$t("Uptime history")}
+          title={$t("Uptime history")}
+          class="bg-background/80 dark:bg-background/70 border-foreground/10 hidden rounded-full border shadow-none backdrop-blur-md sm:flex"
+        >
+          <Activity class="h-4 w-4" />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
           href={clientResolver(resolve, resolvedEventsPath)}
           aria-label={$t("Events")}
           class="bg-background/80 dark:bg-background/70 border-foreground/10 rounded-full border shadow-none backdrop-blur-md"
@@ -278,6 +289,15 @@
                 {item.name}
               </Button>
             {/each}
+            <Button
+              variant="ghost"
+              size="sm"
+              href={clientResolver(resolve, "/history")}
+              class="w-full justify-start rounded-full text-xs"
+            >
+              <Activity class="mr-2 h-4 w-4" />
+              {$t("Uptime history")}
+            </Button>
           </Dropdown.Content>
         </Dropdown.Root>
       {/if}

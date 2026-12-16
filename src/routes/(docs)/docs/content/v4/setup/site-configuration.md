@@ -71,7 +71,7 @@ See [Pages](/docs/v4/pages).
 - `enabled`: turn cleanup on/off
 - `retentionDays`: how many days of monitor data to keep
 
-When enabled, cleanup runs daily at midnight UTC.
+The default retention is 365 days. When enabled, cleanup runs daily at midnight UTC.
 
 ## Event display settings {#event-display-settings}
 
