@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { calculateMovingAverage, uptimeTicks } from "./history-chart";
+import { calculateMovingAverage, nearestHistoryPoint, uptimeTicks } from "./history-chart";
+
+describe("nearestHistoryPoint", () => {
+  it("includes isolated points up to 24 pixels away without bridging gaps", () => {
+    const series = [{ tag: "a", points: [{ x: 0, y: 0 }, null, { x: 100, y: 0 }] }];
+    expect(nearestHistoryPoint(series, 0, 24)).toEqual({ tag: "a", index: 0 });
+    expect(nearestHistoryPoint(series, 0, 24.1)).toBeNull();
+    expect(nearestHistoryPoint(series, 50, 0)).toBeNull();
+  });
+
+  it("selects the closer diagonal line over a nearby point and snaps to the nearer endpoint", () => {
+    const series = [
+      { tag: "line", points: [{ x: 0, y: 0 }, { x: 100, y: 100 }] },
+      { tag: "point", points: [{ x: 60, y: 58 }] },
+    ];
+    expect(nearestHistoryPoint(series, 60, 70)).toEqual({ tag: "line", index: 1 });
+    expect(nearestHistoryPoint(series, 60, 58)).toEqual({ tag: "point", index: 0 });
+    expect(nearestHistoryPoint(series, 40, 35)).toEqual({ tag: "line", index: 0 });
+  });
+});
 
 describe("uptimeTicks", () => {
   it("uses the lowest plotted value across monitors and ignores gaps", () => {
