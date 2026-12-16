@@ -8,7 +8,7 @@
   import Search from "@lucide/svelte/icons/search";
   import Plus from "@lucide/svelte/icons/plus";
   import X from "@lucide/svelte/icons/x";
-  import { calculateMovingAverage, uptimeTicks, type UptimePoint } from "$lib/client/history-chart";
+  import { calculateMovingAverage, nearestHistoryPoint, uptimeTicks, type UptimePoint } from "$lib/client/history-chart";
   import clientResolver from "$lib/client/resolver.js";
   import type { MonitorBarResponse } from "$lib/server/api-server/monitor-bar/get.js";
 
@@ -47,7 +47,18 @@
     }),
   );
   const ticks = $derived(uptimeTicks(chartSeries));
+  const hitSeries = $derived(chartSeries.map(({ tag, points }) => ({
+    tag,
+    points: points.map(({ uptime }, index) =>
+      uptime === null ? null : { x: pointX(index, points.length), y: pointY(uptime) }
+    ),
+  })));
   let hovered = $state<{ tag: string; index: number } | null>(null);
+  function updateHover(event: PointerEvent & { currentTarget: SVGSVGElement }) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const next = nearestHistoryPoint(hitSeries, event.clientX - bounds.left, event.clientY - bounds.top);
+    if (next?.tag !== hovered?.tag || next?.index !== hovered?.index) hovered = next;
+  }
   const tooltip = $derived.by(() => {
     if (!hovered) return null;
     const { tag, index } = hovered;
@@ -243,7 +254,8 @@
         <p class="text-muted-foreground py-14 text-center">{$t("No data")}</p>
       {:else}
         <div class="relative h-80 sm:h-[clamp(420px,55vh,640px)]" bind:clientWidth={chartWidth} bind:clientHeight={chartHeight}>
-          <svg class="size-full" role="img" aria-label={$t("Daily uptime history")}>
+          <svg class="size-full" role="img" aria-label={$t("Daily uptime history")}
+            onpointermove={updateHover} onpointerleave={() => (hovered = null)} onpointercancel={() => (hovered = null)}>
             <g aria-hidden="true" pointer-events="none" class="stroke-foreground/10 dark:stroke-foreground/15">
               {#each axisLabels as label, index (label.index)}
                 <line x1={label.x} x2={label.x} y1={pointY(100) - 14} y2={pointY(ticks[0]) + 12} />
@@ -271,9 +283,7 @@
                     {@const isolated = series.points[index - 1]?.uptime == null && series.points[index + 1]?.uptime == null}
                     <circle cx={pointX(index, series.points.length)} cy={pointY(point.uptime)} r="2" fill={series.color}
                       role="img" aria-label={`${series.name}: ${point.uptime.toFixed(2)}% · ${$formatDate(new Date(point.ts * 1000), data.dateAndTimeFormat.dateOnly)}`}
-                      fill-opacity={isolated ? 1 : 0} stroke="transparent" stroke-width="4"
-                      onpointerenter={() => (hovered = { tag: series.tag, index })}
-                      onpointerleave={() => (hovered = null)} />
+                      fill-opacity={isolated || (hovered?.tag === series.tag && hovered.index === index) ? 1 : 0} />
                   {/if}
                 {/each}
               </g>
@@ -358,10 +368,6 @@
 </section>
 
 <style>
-  .history-series circle:hover {
-    fill-opacity: 1;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .history-series {
       animation: reveal-series 450ms ease-out;
